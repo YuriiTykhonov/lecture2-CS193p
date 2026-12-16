@@ -1,3 +1,4 @@
+
 //
 //  MatchMarkers.swift
 //  CS193P
@@ -7,6 +8,7 @@
 
 import SwiftUI
 
+// Represents the result of comparing two letters
 enum Match {
     case nomatch
     case exact
@@ -20,6 +22,7 @@ struct MatchMarkers: View {
     // MARK: - Body
     
     var body: some View {
+        // Display markers only when match results are available
         if !matches.isEmpty {
             HStack {
                 VStack {
@@ -34,6 +37,7 @@ struct MatchMarkers: View {
         }
     }
     
+    // Create a marker showing the match result
     func matchMarker(peg: Int) -> some View {
         let exactCount = matches.count { $0 == .exact }
         let foundCount = matches.count { $0 != .nomatch }
@@ -47,4 +51,3 @@ struct MatchMarkers: View {
 #Preview {
     MatchMarkers(matches: [.exact, .inexact, .nomatch])
 }
-

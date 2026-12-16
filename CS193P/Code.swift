@@ -1,3 +1,4 @@
+
 //
 //  Code.swift
 //  CodeBreakerApp
@@ -6,13 +7,18 @@
 //
 
 import Foundation
-import SwiftUI
 
 struct Code {
     var kind: Kind
-    var pegs: [Peg] = Array(repeating: Code.missingPeg, count: 4)
+    var pegs: [Peg]
     
-    static let missingPeg: Peg = .clear
+    static let missingPeg: Peg = ""
+    
+    // Initialize a code with the selected number of letters
+    init(kind: Kind, numberOfPegs: Int = 5) {
+        self.kind = kind
+        pegs = Array(repeating: Code.missingPeg, count: numberOfPegs)
+    }
     
     enum Kind: Equatable {
         case master(isHidden: Bool)
@@ -21,12 +27,24 @@ struct Code {
         case unknown
     }
     
+    // Fill the code with random letters
     mutating func randomize(from pegChoices: [Peg]) {
         for index in pegs.indices {
             pegs[index] = pegChoices.randomElement() ?? Code.missingPeg
         }
     }
     
+    // Convert between an array of letters and a word
+    var word: String {
+        get {
+            pegs.joined()
+        }
+        set {
+            pegs = newValue.map { String($0) }
+        }
+    }
+    
+    // Check whether the master word is hidden
     var isHidden: Bool {
         switch kind {
         case .master(let isHidden): return isHidden
@@ -34,10 +52,12 @@ struct Code {
         }
     }
     
+    // Clear all letters from the code
     mutating func reset() {
-        pegs = Array(repeating: Code.missingPeg, count: 4)
+        pegs = Array(repeating: Code.missingPeg, count: pegs.count)
     }
     
+    // Return match results for an attempt
     var matches: [Match]? {
         switch kind {
         case .attempt(let matches): return matches
@@ -45,6 +65,7 @@ struct Code {
         }
     }
     
+    // Compare the guessed word with the master word
     func match(against otherCode: Code) -> [Match] {
         var pegsToMatch = otherCode.pegs
         
@@ -56,9 +77,12 @@ struct Code {
                 return .nomatch
             }
         }
+        
         let exactMatches = Array(backwardsExactMatches.reversed())
+        
         return pegs.indices.map { index in
-            if exactMatches[index] != .exact, let matchIndex = pegsToMatch.firstIndex(of: pegs[index]) {
+            if exactMatches[index] != .exact,
+               let matchIndex = pegsToMatch.firstIndex(of: pegs[index]) {
                 pegsToMatch.remove(at: matchIndex)
                 return .inexact
             } else {
@@ -67,5 +91,3 @@ struct Code {
         }
     }
 }
-
-

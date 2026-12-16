@@ -1,3 +1,4 @@
+
 //
 //  PegView.swift
 //  CodeBreakerApp
@@ -8,31 +9,60 @@
 import SwiftUI
 
 struct PegView: View {
-    // MARK: Data In
     let peg: Peg
-    
-    // MARK: - Body
-    
-    let pegShape = Circle()
-    
+    let match: Match?
+
+    // Set the background color based on the match result
+    var backgroundColor: Color {
+        switch match {
+        case .exact:
+            return .green
+        case .inexact:
+            return .yellow
+        case .nomatch:
+            return .gray
+        case nil:
+            return Color(.systemBackground)
+        }
+    }
+
+    // Choose a readable text color
+    var textColor: Color {
+        switch match {
+        case nil:
+            return .primary
+        case .inexact:
+            return .black
+        default:
+            return .white
+        }
+    }
+
     var body: some View {
-        pegShape
-            .overlay {
-                if peg == Code.missingPeg {
-                    pegShape
-                        .strokeBorder(Color.gray)
-                }
+        GeometryReader { geometry in
+            ZStack {
+                Circle()
+                    .fill(backgroundColor)
+                    .overlay {
+                        Circle()
+                            .stroke(.gray.opacity(0.35), lineWidth: 1)
+                    }
+                    .shadow(color: .black.opacity(0.12), radius: 2, x: 0, y: 2)
+
+                // Display the letter inside the circle
+                Text(peg)
+                    .font(.system(
+                        size: min(geometry.size.width * 0.42, 28),
+                        weight: .bold
+                    ))
+                    .foregroundStyle(textColor)
             }
-            .contentShape(pegShape)
-            .aspectRatio(1, contentMode: .fit)
-            .foregroundStyle(peg)
+        }
+        .aspectRatio(1, contentMode: .fit)
     }
 }
 
 #Preview {
-    PegView(peg: Color.blue)
-        .padding()
+    PegView(peg: "A", match: nil)
+        .frame(width: 80, height: 80)
 }
-
-
-

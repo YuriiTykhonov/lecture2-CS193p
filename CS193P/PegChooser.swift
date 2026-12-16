@@ -1,3 +1,4 @@
+
 //
 //  PegChooser.swift
 //  CodeBreakerApp
@@ -18,21 +19,45 @@ struct PegChooser: View {
     // MARK: - Body
     
     var body: some View {
-        HStack {
-            ForEach(choices, id: \.self) { peg in
-                Button {
-                    onChoose?(peg)
-                } label: {
-                    PegView(peg: peg)
+        // Arrange the letters in three QWERTY rows
+        VStack(spacing: 8) {
+            HStack(spacing: 5) {
+                ForEach(choices.filter { "QWERTYUIOP".contains($0) }, id: \.self) { peg in
+                    button(for: peg)
+                }
+            }
+            
+            HStack(spacing: 5) {
+                ForEach(choices.filter { "ASDFGHJKL".contains($0) }, id: \.self) { peg in
+                    button(for: peg)
+                }
+            }
+            
+            HStack(spacing: 5) {
+                ForEach(choices.filter { "ZXCVBNM".contains($0) }, id: \.self) { peg in
+                    button(for: peg)
                 }
             }
         }
+        .padding(.horizontal, 4)
+    }
+    
+    // Create a button for each letter
+    func button(for peg: Peg) -> some View {
+        Button {
+            // Animate the selection when a letter is pressed
+            withAnimation(.easeInOut(duration: 0.12)) {
+                onChoose?(peg)
+            }
+        } label: {
+            PegView(peg: peg, match: nil)
+                .frame(maxWidth: .infinity)
+                .aspectRatio(1, contentMode: .fit)
+        }
+        .buttonStyle(.plain)
     }
 }
 
 #Preview {
-    PegChooser(choices: [Color.red, .blue, .green, .yellow]) { peg in
-        print("chose \(peg)")
-    }
-        .padding()
+    PegChooser(choices: "QWERTYUIOPASDFGHJKLZXCVBNM".map { String($0) })
 }
